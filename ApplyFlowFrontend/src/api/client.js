@@ -55,3 +55,22 @@ export const applicationsApi = {
     onUnauthorized,
   }),
 }
+
+export const ticketsApi = {
+  list: (onUnauthorized) => apiRequest('/api/tickets', { onUnauthorized }),
+  create: (body, onUnauthorized) => apiRequest('/api/tickets', {
+    method: 'POST',
+    body,
+    onUnauthorized,
+  }),
+}
+
+export const adminApi = {
+  stats: (onUnauthorized) => apiRequest('/api/admin/stats', { onUnauthorized }),
+  tickets: (onUnauthorized) => apiRequest('/api/admin/tickets', { onUnauthorized }),
+  updateTicket: (id, body, onUnauthorized) => apiRequest(`/api/admin/tickets/${id}`, {
+    method: 'PATCH',
+    body,
+    onUnauthorized,
+  }),
+}

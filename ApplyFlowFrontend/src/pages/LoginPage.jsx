@@ -11,15 +11,16 @@ export default function LoginPage() {
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
-  if (user) return <Navigate to="/" replace />
+  if (user) return <Navigate to={user.role === 'ADMIN' ? '/admin' : '/'} replace />
 
   const submit = async (event) => {
     event.preventDefault()
     setError('')
     setSubmitting(true)
     try {
-      await login(form)
-      navigate(location.state?.from || '/', { replace: true })
+      const signedInUser = await login(form)
+      const destination = location.state?.from || (signedInUser.role === 'ADMIN' ? '/admin' : '/')
+      navigate(destination, { replace: true })
     } catch (loginError) {
       setError(loginError.message)
     } finally {

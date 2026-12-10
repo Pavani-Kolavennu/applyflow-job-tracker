@@ -11,7 +11,7 @@ export default function RegisterPage() {
   const [message, setMessage] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
-  if (user) return <Navigate to="/" replace />
+  if (user) return <Navigate to={user.role === 'ADMIN' ? '/admin' : '/'} replace />
 
   const submit = async (event) => {
     event.preventDefault()

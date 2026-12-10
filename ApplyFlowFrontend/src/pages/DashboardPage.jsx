@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { applicationsApi } from '../api/client.js'
 import ApplicationCard from '../components/ApplicationCard.jsx'
 import ApplicationForm from '../components/ApplicationForm.jsx'
+import SupportCenter from '../components/SupportCenter.jsx'
 import { useAuth } from '../context/useAuth.js'
 
 export default function DashboardPage() {
@@ -16,6 +17,7 @@ export default function DashboardPage() {
   const [editing, setEditing] = useState(null)
   const [saving, setSaving] = useState(false)
   const [deletingId, setDeletingId] = useState(null)
+  const [activePanel, setActivePanel] = useState('applications')
 
   const handleUnauthorized = useCallback(() => {
     window.dispatchEvent(new Event('auth:unauthorized'))
@@ -137,15 +139,10 @@ export default function DashboardPage() {
           )}
         </section>
 
-        <section className="summary-card" aria-label="Application summary">
-          <div className="summary-icon" aria-hidden="true">▤</div>
-          <div>
-            <p className="summary-label">Applications tracked</p>
-            <p className="summary-value">{loading ? '—' : applications.length}</p>
-          </div>
-          <div className="summary-divider" />
-          <p className="summary-hint">Your opportunities, thoughtfully organized.</p>
-        </section>
+        <nav className="portal-tabs" aria-label="User portal">
+          <button type="button" className={activePanel === 'applications' ? 'portal-tab active' : 'portal-tab'} onClick={() => setActivePanel('applications')}>My applications</button>
+          <button type="button" className={activePanel === 'support' ? 'portal-tab active' : 'portal-tab'} onClick={() => setActivePanel('support')}>Support</button>
+        </nav>
 
         {notice && <p className="notice-success" role="status">{notice}</p>}
         {loadError && (
@@ -155,6 +152,19 @@ export default function DashboardPage() {
           </div>
         )}
 
+        {activePanel === 'support' ? (
+          <SupportCenter onUnauthorized={handleUnauthorized} />
+        ) : (
+          <>
+        <section className="summary-card" aria-label="Application summary">
+          <div className="summary-icon" aria-hidden="true">▤</div>
+          <div>
+            <p className="summary-label">Applications tracked</p>
+            <p className="summary-value">{loading ? '—' : applications.length}</p>
+          </div>
+          <div className="summary-divider" />
+          <p className="summary-hint">Your opportunities, thoughtfully organized.</p>
+        </section>
         {formOpen && (
           <section className="panel form-panel">
             <div className="panel-heading">
@@ -206,6 +216,8 @@ export default function DashboardPage() {
             </div>
           )}
         </section>
+          </>
+        )}
         <footer className="dashboard-footer">Small steps add up. You’ve got this.</footer>
       </main>
     </div>
