@@ -61,21 +61,27 @@ It allows users to track application progress, maintain application details and 
 
 ## Application Architecture
 
-ApplyFlow follows a frontend-backend architecture.
+ApplyFlow follows a frontend-backend architecture. The React frontend communicates with the Express REST API, which handles authentication, authorization, validation, business logic and database operations.
 
 ```text
 applyflow-job-tracker/
 │
 ├── ApplyFlowFrontend/
+│   ├── public/
 │   ├── src/
+│   │   ├── api/
+│   │   ├── assets/
 │   │   ├── components/
+│   │   ├── context/
 │   │   ├── pages/
-│   │   ├── services/
-│   │   └── ...
+│   │   ├── App.jsx
+│   │   ├── App.css
+│   │   └── main.jsx
 │   ├── package.json
-│   └── ...
+│   └── vite.config.js
 │
 ├── ApplyFlowBackend/
+│   ├── postman/
 │   ├── src/
 │   │   ├── config/
 │   │   ├── controllers/
@@ -85,13 +91,17 @@ applyflow-job-tracker/
 │   │   ├── schemas/
 │   │   ├── scripts/
 │   │   ├── services/
+│   │   ├── utils/
+│   │   ├── app.js
 │   │   └── server.js
-│   │
 │   ├── test/
-│   ├── package.json
-│   └── .env.example
+│   ├── .env.example
+│   └── package.json
 │
 ├── docs/
+│   ├── screenshots/
+│   └── CODE0_USAGE.md
+│
 ├── .gitignore
 └── README.md
 ```
@@ -277,26 +287,63 @@ Additional API workflows were manually tested using Postman, and frontend workfl
 
 ## Screenshots and Demo
 
-Screenshots and demonstration details will be added here.
+The following screenshots demonstrate the main workflows and functionality of ApplyFlow.
 
-Planned screenshots:
+### Authentication
 
-1. Login and Registration
-2. User Dashboard
-3. Application Management
-4. Application Creation and Editing
-5. Admin Dashboard
-6. Support Ticket Management
+**Login**
+
+![Login](docs/screenshots/Login.png)
+
+**Registration**
+
+![Registration](docs/screenshots/Registration.png)
+
+### User Dashboard
+
+![User Dashboard](docs/screenshots/UserDashboard.png)
+
+### Application Management
+
+**Application Creation**
+
+![Application Creation](docs/screenshots/Application%20Creation.png)
+
+**Application Editing**
+
+![Application Editing](docs/screenshots/Application%20Editing.png)
+
+**Application Deletion**
+
+![Application Deletion](docs/screenshots/Application%20Deletion.png)
+
+### Admin Dashboard
+
+**Platform Statistics**
+
+![Admin Dashboard Statistics](docs/screenshots/Statistics%20in%20Admin%20dashboard.png)
+
+### Support Ticket Management
+
+**User Support Center**
+
+![User Support](docs/screenshots/Ticketing%20support.png)
+
+**Admin Ticket Management**
+
+![Admin Ticket Management](docs/screenshots/Ticketing%20support%20in%20Admin%20dashboard.png)
 
 ## AI-Assisted Development – Code0
 
-Code0 was used as an AI development assistant during the development of ApplyFlow.
+Code0 was used as an AI development assistant throughout the development of ApplyFlow.
 
-It assisted with application understanding, implementation, debugging and development workflows.
+It supported development activities such as understanding requirements, implementing features, debugging issues, and improving the application.
 
-The development activities, prompts, independent verification steps and outcomes are documented separately:
+AI-generated suggestions and implementations were reviewed and independently verified through code inspection, API testing using Postman, manual frontend testing, and automated backend tests.
 
-**[Code0 Development Activities](docs/CODE0_USAGE.md)**
+The development activities, specific Code0 tasks, verification steps, and outcomes are documented here:
+
+- [Code0 Development Activities](docs/CODE0_USAGE.md)
 
 ## Known Limitations
 
