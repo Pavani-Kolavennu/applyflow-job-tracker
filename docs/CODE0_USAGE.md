@@ -20,23 +20,7 @@ The following sections document the major development activities, how Code0 assi
 - **Verification:** Tested registration and login workflows using Postman. Checked that public registration assigns the USER role and that unauthorized access to protected routes is rejected.
 - **Outcome:** Implemented authentication and access restrictions for USER and ADMIN accounts.
 
-## 3. Security Advisory Resolution
-
-**Task:** Resolve the Zod security advisory.
-
-- **Code0 assistance:** Helped investigate and address the Zod-related security advisory in the project dependencies.
-- **Verification:** Reviewed the dependency changes and ran the backend automated tests to check that existing functionality continued to work.
-- **Outcome:** Addressed the identified dependency security issue.
-
-## 4. Duplicate Registration Handling
-
-**Task:** Return Conflict for duplicate registration.
-
-- **Code0 assistance:** Helped handle duplicate email registration and the MongoDB duplicate-key error scenario.
-- **Verification:** Tested duplicate registration and verified that both an existing email and a duplicate-key race condition return the expected conflict response.
-- **Outcome:** Duplicate registrations are handled consistently with an HTTP 409 Conflict response.
-
-## 5. Per-User Application CRUD
+## 3. Per-User Application CRUD
 
 **Task:** Add per-user application CRUD.
 
@@ -44,7 +28,7 @@ The following sections document the major development activities, how Code0 assi
 - **Verification:** Tested application CRUD workflows and checked that users cannot retrieve, update, or delete another user's applications. Also verified that ADMIN accounts cannot access USER application endpoints.
 - **Outcome:** Users can manage their own job applications while application ownership is enforced by the backend.
 
-## 6. Frontend Development
+## 4. Frontend Development
 
 **Task:** Build the ApplyFlow frontend.
 
@@ -52,7 +36,7 @@ The following sections document the major development activities, how Code0 assi
 - **Verification:** Ran the frontend locally and manually checked the authentication and application-management workflows through the browser.
 - **Outcome:** Developed the user-facing interface and connected it to the backend functionality.
 
-## 7. Separate USER and ADMIN Portals
+## 5. Separate USER and ADMIN Portals
 
 **Task:** Separate the ApplyFlow user and admin portals.
 
