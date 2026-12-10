@@ -8,10 +8,10 @@ const envSchema = z.object({
   JWT_EXPIRES_IN: z.string()
     .regex(/^\d+(s|m|h|d)$/, 'JWT_EXPIRES_IN must be a duration such as 1d or 15m')
     .default('1d'),
-  CLIENT_ORIGIN: z.string().url('CLIENT_ORIGIN must be a valid URL'),
+  CLIENT_ORIGIN: z.url('CLIENT_ORIGIN must be a valid URL'),
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   ADMIN_NAME: z.string().trim().min(1).optional(),
-  ADMIN_EMAIL: z.string().email().optional(),
+  ADMIN_EMAIL: z.email().optional(),
   ADMIN_PASSWORD: z.string().min(12).optional(),
 })
 
