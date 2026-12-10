@@ -1,14 +1,12 @@
-import 'dotenv/config'
+import { env } from './config/env.js'
 import app from './app.js'
 import { connectDatabase } from './config/database.js'
 
-const port = process.env.PORT || 5000
-
 async function startServer() {
-  await connectDatabase(process.env.MONGODB_URI)
+  await connectDatabase(env.MONGODB_URI)
 
-  const server = app.listen(port, () => {
-    console.log(`ApplyFlow backend listening on port ${port}.`)
+  const server = app.listen(env.PORT, () => {
+    console.log(`ApplyFlow backend listening on port ${env.PORT}.`)
   })
 
   server.on('error', (error) => {

@@ -1,0 +1,233 @@
+{
+  "info": {
+    "_postman_id": "d2cc6d8d-d4ae-4a14-9d6c-7f6ec4a5df20",
+    "name": "ApplyFlow Authentication",
+    "description": "Authentication and role checks. Set adminEmail and adminPassword in a private Postman environment after seeding an admin. Do not export that environment with secrets.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "userEmail", "value": "" },
+    { "key": "userPassword", "value": "" },
+    { "key": "adminEmail", "value": "" },
+    { "key": "adminPassword", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Logout (clear any previous test session)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/logout"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Logout succeeds', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/auth/me without authentication",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/auth/me"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Unauthenticated request is rejected', function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Register USER (attempt role escalation)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.collectionVariables.get('userEmail')) pm.collectionVariables.set('userEmail', 'applyflow-' + Date.now() + '@example.test');",
+              "if (!pm.collectionVariables.get('userPassword')) pm.collectionVariables.set('userPassword', 'ApplyFlow-' + pm.variables.replaceIn('{{$randomUUID}}') + '!Aa');"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Registration succeeds', function () { pm.response.to.have.status(201); });",
+              "pm.test('Registration response does not expose a password', function () { pm.expect(pm.response.text()).not.to.include('password'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Test User\",\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\",\n  \"role\": \"ADMIN\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/register"
+      }
+    },
+    {
+      "name": "Register duplicate email",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Test User\",\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/register"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Duplicate registration uses the same generic response', function () { pm.response.to.have.status(201); pm.expect(pm.response.json().message).to.eql('Registration request processed. You can now try signing in.'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login with invalid password",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"incorrect-password\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Invalid credentials are rejected generically', function () { pm.response.to.have.status(401); pm.expect(pm.response.json().message).to.eql('Invalid email or password.'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login as USER",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Login succeeds without returning token or password', function () { pm.response.to.have.status(200); const body = pm.response.json(); pm.expect(body.user.role).to.eql('USER'); pm.expect(body.user).not.to.have.property('password'); pm.expect(body).not.to.have.property('token'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/auth/me with valid cookie",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/auth/me"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Cookie authenticates the user and role is USER', function () { pm.response.to.have.status(200); const user = pm.response.json().user; pm.expect(user.role).to.eql('USER'); pm.expect(user).not.to.have.property('password'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "USER denied admin access",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/admin/access-check"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Authenticated USER receives forbidden', function () { pm.response.to.have.status(403); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login as seeded ADMIN",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Seeded admin login succeeds', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().user.role).to.eql('ADMIN'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "ADMIN granted admin access",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/admin/access-check"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('ADMIN receives access', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().user.role).to.eql('ADMIN'); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

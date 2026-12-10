@@ -8,7 +8,7 @@ export async function connectDatabase(uri) {
   try {
     await mongoose.connect(uri)
     console.log('Connected to MongoDB.')
-  } catch (error) {
-    throw new Error(`MongoDB connection failed: ${error.message}`, { cause: error })
+  } catch {
+    throw new Error('MongoDB connection failed. Check MONGODB_URI and database availability.')
   }
 }
