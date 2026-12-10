@@ -8,7 +8,10 @@ process.env.JWT_SECRET ??= 'x'.repeat(32)
 process.env.CLIENT_ORIGIN ??= 'http://localhost:5173'
 process.env.NODE_ENV ??= 'test'
 
-const { createApplicationRouter } = await import('../src/routes/application.routes.js')
+const [{ createApplicationRouter }, { requireRole }] = await Promise.all([
+  import('../src/routes/application.routes.js'),
+  import('../src/middleware/auth.middleware.js'),
+])
 
 const userA = '64b000000000000000000001'
 const userB = '64b000000000000000000002'
@@ -63,7 +66,7 @@ function createApplicationHarness(initialApplications = []) {
   const authenticate = (request, response, next) => {
     const id = request.get('x-user-id')
     if (!id) return response.status(401).json({ message: 'Authentication required.' })
-    request.user = { _id: id }
+    request.user = { _id: id, role: request.get('x-user-role') || 'USER' }
     next()
   }
 
@@ -72,6 +75,7 @@ function createApplicationHarness(initialApplications = []) {
   app.use('/api/applications', createApplicationRouter({
     applicationModel: Application,
     authenticate,
+    authorize: requireRole('USER'),
   }))
 
   return { app, records }
@@ -86,9 +90,10 @@ async function withServer(t, app) {
   return `http://127.0.0.1:${server.address().port}/api/applications`
 }
 
-async function request(url, { user, method = 'GET', body, id = '' } = {}) {
+async function request(url, { user, role, method = 'GET', body, id = '' } = {}) {
   const headers = {}
   if (user) headers['x-user-id'] = user
+  if (role) headers['x-user-role'] = role
   if (body !== undefined) headers['content-type'] = 'application/json'
   return fetch(`${url}${id ? `/${id}` : ''}`, {
     method,
@@ -224,7 +229,7 @@ test('invalid IDs, missing required fields, invalid status, and user reassignmen
   assert.equal(records.size, 0)
 })
 
-test('admin role does not bypass application ownership', async (t) => {
+test('ADMIN cannot access USER application endpoints', async (t) => {
   const adminUser = '64b000000000000000000003'
   const { app } = createApplicationHarness([{
     _id: otherApplicationId,
@@ -235,6 +240,6 @@ test('admin role does not bypass application ownership', async (t) => {
   }])
   const url = await withServer(t, app)
 
-  const response = await request(url, { user: adminUser, id: otherApplicationId })
-  assert.equal(response.status, 404)
+  const response = await request(url, { user: adminUser, role: 'ADMIN' })
+  assert.equal(response.status, 403)
 })
